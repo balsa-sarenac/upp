@@ -1,0 +1,284 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Definitions" targetNamespace="https://upp.example/class5" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:error id="Error_AUTHOR_BLOCKED" name="Author blocked" errorCode="AUTHOR_BLOCKED" />
+  <bpmn:process id="comment-review" name="Коментар" isExecutable="true">
+    <bpmn:startEvent id="Start" name="">
+      <bpmn:outgoing>Flow_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="Submit" name="Унос коментара">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="submit-comment" />
+        <zeebe:assignmentDefinition candidateGroups="kupci" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_1</bpmn:incoming>
+      <bpmn:outgoing>Flow_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:scriptTask id="Priority" name="Приоритет">
+      <bpmn:extensionElements>
+        <zeebe:script expression="=if string length(comment) &gt; 200 then &quot;high&quot; else &quot;normal&quot;" resultVariable="priority" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_2</bpmn:incoming>
+      <bpmn:outgoing>Flow_3</bpmn:outgoing>
+    </bpmn:scriptTask>
+    <bpmn:serviceTask id="WordCheck" name="Провјера ријечи">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="word-check" retries="3" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=comment" target="text" />
+          <zeebe:output source="=banned" target="hasBannedWords" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_3</bpmn:incoming>
+      <bpmn:outgoing>Flow_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="Banned" name="Забрањене ријечи?">
+      <bpmn:incoming>Flow_4</bpmn:incoming>
+      <bpmn:outgoing>Flow_5</bpmn:outgoing>
+      <bpmn:outgoing>Flow_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:endEvent id="EndAuto" name="Одбијен аутоматски">
+      <bpmn:incoming>Flow_5</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_1" sourceRef="Start" targetRef="Submit" name="" />
+    <bpmn:sequenceFlow id="Flow_2" sourceRef="Submit" targetRef="Priority" name="" />
+    <bpmn:sequenceFlow id="Flow_3" sourceRef="Priority" targetRef="WordCheck" name="" />
+    <bpmn:sequenceFlow id="Flow_4" sourceRef="WordCheck" targetRef="Banned" name="" />
+    <bpmn:sequenceFlow id="Flow_5" sourceRef="Banned" targetRef="EndAuto" name="да">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=hasBannedWords</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:userTask id="Review" name="Преглед коментара">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="review-comment" />
+        <zeebe:assignmentDefinition candidateGroups="zaposleni" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_6</bpmn:incoming>
+      <bpmn:outgoing>Flow_7</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_6" sourceRef="Banned" targetRef="Review" name="не">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=not(hasBannedWords)</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:exclusiveGateway id="Approved" name="Прихваћен?">
+      <bpmn:incoming>Flow_7</bpmn:incoming>
+      <bpmn:outgoing>Flow_8</bpmn:outgoing>
+      <bpmn:outgoing>Flow_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_7" sourceRef="Review" targetRef="Approved" name="" />
+    <bpmn:userTask id="FinalDecision" name="Коначна одлука">
+      <bpmn:extensionElements>
+        <zeebe:userTask />
+        <zeebe:formDefinition formId="final-decision" />
+        <zeebe:assignmentDefinition candidateGroups="administratori" />
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_8</bpmn:incoming>
+      <bpmn:outgoing>Flow_9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:sequenceFlow id="Flow_8" sourceRef="Approved" targetRef="FinalDecision" name="не">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=decision = "rejected"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:exclusiveGateway id="FinalApproved" name="Прихваћен?">
+      <bpmn:incoming>Flow_9</bpmn:incoming>
+      <bpmn:outgoing>Flow_10</bpmn:outgoing>
+      <bpmn:outgoing>Flow_12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_9" sourceRef="FinalDecision" targetRef="FinalApproved" name="" />
+    <bpmn:endEvent id="EndRejected" name="Одбијен">
+      <bpmn:incoming>Flow_10</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_10" sourceRef="FinalApproved" targetRef="EndRejected" name="не">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=finalDecision = "rejected"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:exclusiveGateway id="Merge" name="">
+      <bpmn:incoming>Flow_11</bpmn:incoming>
+      <bpmn:incoming>Flow_12</bpmn:incoming>
+      <bpmn:outgoing>Flow_13</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:sequenceFlow id="Flow_11" sourceRef="Approved" targetRef="Merge" name="да">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=decision = "approved"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="Flow_12" sourceRef="FinalApproved" targetRef="Merge" name="да">
+      <bpmn:conditionExpression xsi:type="bpmn:tFormalExpression">=finalDecision = "approved"</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:serviceTask id="Publish" name="Објава коментара">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="publish-comment" retries="3" />
+        <zeebe:ioMapping>
+          <zeebe:input source="=comment" target="text" />
+          <zeebe:output source="=url" target="url" />
+        </zeebe:ioMapping>
+      </bpmn:extensionElements>
+      <bpmn:incoming>Flow_13</bpmn:incoming>
+      <bpmn:outgoing>Flow_15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:sequenceFlow id="Flow_13" sourceRef="Merge" targetRef="Publish" name="" />
+    <bpmn:boundaryEvent id="Blocked" name="Аутор блокиран" attachedToRef="Publish">
+      <bpmn:outgoing>Flow_14</bpmn:outgoing>
+      <bpmn:errorEventDefinition errorRef="Error_AUTHOR_BLOCKED" />
+    </bpmn:boundaryEvent>
+    <bpmn:endEvent id="EndBlocked" name="Одбијен: блокиран аутор">
+      <bpmn:incoming>Flow_14</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_14" sourceRef="Blocked" targetRef="EndBlocked" name="" />
+    <bpmn:endEvent id="EndPublished" name="Објављен">
+      <bpmn:incoming>Flow_15</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="Flow_15" sourceRef="Publish" targetRef="EndPublished" name="" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="comment-review">
+      <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
+        <dc:Bounds x="42.0" y="182.0" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Submit_di" bpmnElement="Submit">
+        <dc:Bounds x="110.0" y="160.0" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Priority_di" bpmnElement="Priority">
+        <dc:Bounds x="320.0" y="160.0" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="WordCheck_di" bpmnElement="WordCheck">
+        <dc:Bounds x="530.0" y="160.0" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Banned_di" bpmnElement="Banned" isMarkerVisible="true">
+        <dc:Bounds x="755.0" y="175.0" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="655" y="122" width="120" height="34" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndAuto_di" bpmnElement="EndAuto">
+        <dc:Bounds x="762.0" y="52.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="806" y="56" width="120" height="34" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
+        <di:waypoint x="78.0" y="200" />
+        <di:waypoint x="110.0" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
+        <di:waypoint x="270.0" y="200" />
+        <di:waypoint x="320.0" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
+        <di:waypoint x="480.0" y="200" />
+        <di:waypoint x="530.0" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
+        <di:waypoint x="690.0" y="200" />
+        <di:waypoint x="755.0" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="780" y="175" />
+        <di:waypoint x="780" y="88" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="786.0" y="109.5" width="30" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Review_di" bpmnElement="Review">
+        <dc:Bounds x="880.0" y="160.0" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="805.0" y="200" />
+        <di:waypoint x="880.0" y="200" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="848.5" y="178.0" width="30" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Approved_di" bpmnElement="Approved" isMarkerVisible="true">
+        <dc:Bounds x="1105.0" y="175.0" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1070" y="138" width="120" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="1040.0" y="200" />
+        <di:waypoint x="1105.0" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="FinalDecision_di" bpmnElement="FinalDecision">
+        <dc:Bounds x="1200.0" y="300.0" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_8_di" bpmnElement="Flow_8">
+        <di:waypoint x="1130" y="225" />
+        <di:waypoint x="1130" y="340" />
+        <di:waypoint x="1200" y="340" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1136.0" y="260.5" width="30" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="FinalApproved_di" bpmnElement="FinalApproved" isMarkerVisible="true">
+        <dc:Bounds x="1425.0" y="315.0" width="50" height="50" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1390" y="278" width="120" height="30" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_9_di" bpmnElement="Flow_9">
+        <di:waypoint x="1360.0" y="340" />
+        <di:waypoint x="1425.0" y="340" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="EndRejected_di" bpmnElement="EndRejected">
+        <dc:Bounds x="1432.0" y="442.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1395" y="482" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_10_di" bpmnElement="Flow_10">
+        <di:waypoint x="1450" y="365" />
+        <di:waypoint x="1450" y="442" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1456.0" y="381.5" width="30" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Merge_di" bpmnElement="Merge" isMarkerVisible="true">
+        <dc:Bounds x="1535.0" y="175.0" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_11_di" bpmnElement="Flow_11">
+        <di:waypoint x="1155.0" y="200" />
+        <di:waypoint x="1535.0" y="200" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1351.0" y="178.0" width="30" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_12_di" bpmnElement="Flow_12">
+        <di:waypoint x="1475" y="340" />
+        <di:waypoint x="1560" y="340" />
+        <di:waypoint x="1560" y="225" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1523.5" y="318.0" width="30" height="14" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Publish_di" bpmnElement="Publish">
+        <dc:Bounds x="1640.0" y="160.0" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_13_di" bpmnElement="Flow_13">
+        <di:waypoint x="1585.0" y="200" />
+        <di:waypoint x="1640.0" y="200" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Blocked_di" bpmnElement="Blocked">
+        <dc:Bounds x="1702.0" y="222.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1742" y="256" width="120" height="34" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="EndBlocked_di" bpmnElement="EndBlocked">
+        <dc:Bounds x="1702.0" y="342.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1665" y="382" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_14_di" bpmnElement="Flow_14">
+        <di:waypoint x="1720" y="258" />
+        <di:waypoint x="1720" y="342" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="EndPublished_di" bpmnElement="EndPublished">
+        <dc:Bounds x="1872.0" y="182.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="1835" y="222" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_15_di" bpmnElement="Flow_15">
+        <di:waypoint x="1800.0" y="200" />
+        <di:waypoint x="1872.0" y="200" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

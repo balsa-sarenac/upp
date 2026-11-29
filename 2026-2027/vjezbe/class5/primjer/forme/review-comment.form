@@ -1,0 +1,80 @@
+{
+  "components": [
+    {
+      "type": "textfield",
+      "key": "firstName",
+      "label": "Име",
+      "readonly": true,
+      "id": "Field_review_comment_0",
+      "layout": {
+        "row": "Row_0",
+        "columns": 6
+      }
+    },
+    {
+      "type": "textfield",
+      "key": "lastName",
+      "label": "Презиме",
+      "readonly": true,
+      "id": "Field_review_comment_1",
+      "layout": {
+        "row": "Row_0",
+        "columns": 6
+      }
+    },
+    {
+      "type": "textfield",
+      "key": "priority",
+      "label": "Приоритет",
+      "readonly": true,
+      "id": "Field_review_comment_2",
+      "layout": {
+        "row": "Row_1",
+        "columns": null
+      }
+    },
+    {
+      "type": "textarea",
+      "key": "comment",
+      "label": "Коментар",
+      "readonly": true,
+      "id": "Field_review_comment_3",
+      "layout": {
+        "row": "Row_2",
+        "columns": null
+      }
+    },
+    {
+      "type": "radio",
+      "key": "decision",
+      "label": "Одлука",
+      "validate": {
+        "required": true
+      },
+      "values": [
+        {
+          "label": "Прихвати",
+          "value": "approved"
+        },
+        {
+          "label": "Одбиј",
+          "value": "rejected"
+        }
+      ],
+      "id": "Field_review_comment_4",
+      "layout": {
+        "row": "Row_3",
+        "columns": null
+      }
+    }
+  ],
+  "type": "default",
+  "id": "review-comment",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.40.0"
+  },
+  "schemaVersion": 18
+}
