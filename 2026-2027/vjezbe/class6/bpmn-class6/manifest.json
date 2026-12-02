@@ -1,0 +1,27 @@
+[
+  {
+    "name": "04-komentari-poziv",
+    "title": "Коментари: позив процеса објаве",
+    "fontSize": 16
+  },
+  {
+    "name": "05-objava-komentara",
+    "title": "Позвани процес: објава коментара",
+    "fontSize": 16
+  },
+  {
+    "name": "06-povlacenje",
+    "title": "Само примјер: аутор повлачи коментар",
+    "fontSize": 16
+  },
+  {
+    "name": "07-komentari-mi",
+    "title": "Рјешење: позив објаве и multi-instance обавјештења",
+    "fontSize": 16
+  },
+  {
+    "name": "07-komentari-mi-dio",
+    "title": "Рјешење: позив објаве и обавјештења",
+    "fontSize": 16
+  }
+]

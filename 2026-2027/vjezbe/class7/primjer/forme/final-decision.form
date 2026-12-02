@@ -1,0 +1,80 @@
+{
+  "components": [
+    {
+      "type": "textfield",
+      "key": "firstName",
+      "label": "Име",
+      "readonly": true,
+      "id": "Field_final_decision_0",
+      "layout": {
+        "row": "Row_0",
+        "columns": 6
+      }
+    },
+    {
+      "type": "textfield",
+      "key": "lastName",
+      "label": "Презиме",
+      "readonly": true,
+      "id": "Field_final_decision_1",
+      "layout": {
+        "row": "Row_0",
+        "columns": 6
+      }
+    },
+    {
+      "type": "textfield",
+      "key": "reason",
+      "label": "AI образложење (reason)",
+      "readonly": true,
+      "id": "Field_final_decision_2",
+      "layout": {
+        "row": "Row_1",
+        "columns": null
+      }
+    },
+    {
+      "type": "textarea",
+      "key": "comment",
+      "label": "Коментар",
+      "readonly": true,
+      "id": "Field_final_decision_3",
+      "layout": {
+        "row": "Row_2",
+        "columns": null
+      }
+    },
+    {
+      "type": "radio",
+      "key": "finalDecision",
+      "label": "Одлука",
+      "validate": {
+        "required": true
+      },
+      "values": [
+        {
+          "label": "Прихвати",
+          "value": "approved"
+        },
+        {
+          "label": "Одбиј",
+          "value": "rejected"
+        }
+      ],
+      "id": "Field_final_decision_4",
+      "layout": {
+        "row": "Row_3",
+        "columns": null
+      }
+    }
+  ],
+  "type": "default",
+  "id": "final-decision",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.40.0"
+  },
+  "schemaVersion": 18
+}

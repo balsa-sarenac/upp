@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/"
+             xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/"
+             xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/"
+             xmlns:modeler="http://camunda.org/schema/modeler/1.0"
+             id="Definitions_ModerationPolicy"
+             name="Moderation Policy"
+             namespace="http://camunda.org/schema/1.0/dmn"
+             exporter="Camunda Modeler"
+             exporterVersion="5.40.0"
+             modeler:executionPlatform="Camunda Cloud"
+             modeler:executionPlatformVersion="8.10.0">
+
+  <decision id="moderation-policy" name="Политика модерисања">
+    <decisionTable id="DecisionTable_Moderation" hitPolicy="FIRST">
+      <input id="Input_Severity" label="Severity">
+        <inputExpression id="InputExpr_Severity" typeRef="string">
+          <text>severity</text>
+        </inputExpression>
+      </input>
+      <input id="Input_Confidence" label="Confidence">
+        <inputExpression id="InputExpr_Confidence" typeRef="number">
+          <text>confidence</text>
+        </inputExpression>
+      </input>
+      <output id="Output_Action" label="Action" name="action" typeRef="string" />
+
+      <rule id="Rule_AutoApprove">
+        <description>Clean comment with high confidence</description>
+        <inputEntry id="Unary_Severity_1">
+          <text>"none"</text>
+        </inputEntry>
+        <inputEntry id="Unary_Conf_1">
+          <text>&gt;= 0.85</text>
+        </inputEntry>
+        <outputEntry id="Out_Action_1">
+          <text>"auto_approve"</text>
+        </outputEntry>
+      </rule>
+
+      <rule id="Rule_AutoReject">
+        <description>High-severity abuse or scam with very high confidence</description>
+        <inputEntry id="Unary_Severity_2">
+          <text>"high"</text>
+        </inputEntry>
+        <inputEntry id="Unary_Conf_2">
+          <text>&gt;= 0.90</text>
+        </inputEntry>
+        <outputEntry id="Out_Action_2">
+          <text>"auto_reject"</text>
+        </outputEntry>
+      </rule>
+
+      <rule id="Rule_LowRisk">
+        <description>Ambiguous or low-risk comments always go to a human</description>
+        <inputEntry id="Unary_Severity_3">
+          <text>"low"</text>
+        </inputEntry>
+        <inputEntry id="Unary_Conf_3">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="Out_Action_3">
+          <text>"human_review"</text>
+        </outputEntry>
+      </rule>
+
+      <rule id="Rule_Fallback">
+        <description>Catch-all safety rule: send any uncertain case to a human</description>
+        <inputEntry id="Unary_Severity_4">
+          <text></text>
+        </inputEntry>
+        <inputEntry id="Unary_Conf_4">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="Out_Action_4">
+          <text>"human_review"</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+
+  <dmndi:DMNDI>
+    <dmndi:DMNDiagram id="DMNDiagram_Moderation">
+      <dmndi:DMNShape id="DMNShape_Moderation" dmnElementRef="moderation-policy">
+        <dc:Bounds height="80" width="180" x="160" y="100" />
+      </dmndi:DMNShape>
+    </dmndi:DMNDiagram>
+  </dmndi:DMNDI>
+</definitions>

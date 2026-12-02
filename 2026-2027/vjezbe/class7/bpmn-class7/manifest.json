@@ -1,0 +1,22 @@
+[
+  {
+    "name": "05-objava-komentara",
+    "title": "Позвани процес: објава коментара",
+    "fontSize": 16
+  },
+  {
+    "name": "01-komentari-ai",
+    "title": "Коментари: AI класификација и fallback на човјека",
+    "fontSize": 16
+  },
+  {
+    "name": "02-komentari-ai-dmn",
+    "title": "Рјешење: AI + DMN политика модерисања",
+    "fontSize": 16
+  },
+  {
+    "name": "02-komentari-ai-dmn-dio",
+    "title": "Рјешење: AI класификација, DMN политика и рутирање",
+    "fontSize": 16
+  }
+]

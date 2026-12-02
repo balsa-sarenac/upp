@@ -5,8 +5,9 @@
 Potreban softver: [Camunda 8](https://docs.camunda.io/)
 
 Materijali su kopija generacije 2026-2027. Prva tri časa ćemo
-preraspodijeliti tako da treći čas ostane rasterećen za kontrolnu tačku.
-Pravila za izradu materijala su u [pravila.md](pravila.md).
+preraspodijeliti tako da treći čas ostane rasterećen, a cijeli semestar
+(9 sedmica, 3 kontrolne tačke i prelazak na izvršnu Camundu + AI) opisan je
+u [PLAN.md](PLAN.md). Pravila za izradu materijala su u [pravila.md](pravila.md).
 
 ## Nova raspodjela prva tri časa
 

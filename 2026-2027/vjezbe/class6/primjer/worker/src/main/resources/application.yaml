@@ -1,0 +1,8 @@
+camunda:
+  client:
+    mode: self-managed
+    rest-address: http://localhost:8080
+    auth:
+      method: basic
+      username: demo
+      password: demo

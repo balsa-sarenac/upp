@@ -1,0 +1,15 @@
+camunda:
+  client:
+    mode: self-managed
+    rest-address: http://localhost:8080
+    auth:
+      method: basic
+      username: demo
+      password: demo
+
+llm:
+  # "mock" (offline/Plan C, default) or "http" (lab proxy, Ollama, OpenAI, Gemini...)
+  mode: mock
+  base-url: http://localhost:8090/v1
+  api-key: ${LLM_API_KEY:demo}
+  model: gpt-4o-mini

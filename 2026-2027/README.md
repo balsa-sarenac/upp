@@ -4,22 +4,21 @@
 
 Potreban softver: [Camunda 8](https://docs.camunda.io/)
 
-Okviran raspored po sedmicama:
+Raspored po sedmicama:
 
-Četiri provjere znanja tokom nastave. Tema i termin četvrte provjere još nisu određeni.
+Četiri kontrolne tačke, sve na času, ukupno 50 poena. Ponovne provjere nema.
 
-| Sedmica | Tema i rad na času | Provjera |
+| Sedmica | Tema i rad na času | Kontrolna tačka |
 | --- | --- | --- |
-| 1 | BPMN: učesnici, saradnja i tokovi poruka | |
-| 2 | Grananja, paralelizam, događaji, potprocesi i izuzeci | |
-| 3 | Utvrđivanje modelovanja i samostalna provjera | Kontrolna tačka 1: modelovanje |
-| 4 | Camunda: forme, promjenljive i ljudski zadaci | |
-| 5 | Servisna integracija i izvršavanje malog procesa | Kontrolna tačka 2: izvršavanje |
-| 6 | Upotreba AI u razvoju: generisanje i pregled modela, nedostajući zahtjevi i greške | |
-| 7 | AI integracija: izdvajanje podataka iz dokumenta ili klasifikacija | |
-| 8 | Validacija izlaza, ljudski pregled i obrada neuspjeha | |
-| 9 | Zaokruživanje AI integracije | Kontrolna tačka 3: AI integracija |
-| 10 | Povratne informacije i preostale provjere | Ponovna provjera znanja |
+| 1 (2.11.) | BPMN: učesnici, saradnja i tokovi poruka | |
+| 2 (9.11.) | Grananja, paralelizam, događaji, potprocesi i izuzeci | |
+| 3 (16.11.) | Utvrđivanje modelovanja | KT1: modelovanje (18 poena) |
+| 4 (23.11.) | Camunda: forme, promjenljive, korisnički zadaci, grupe i deploy | |
+| 5 (30.11.) | Camunda: servisni zadatak i worker (REST, 8.10), mapiranje promjenljivih, skript zadatak, BPMN greška i incidenti, tajmeri | |
+| 6 (7.12.) | Camunda: call activity i multi-instance. Primjer: poruke i event subprocess. | KT2: model iz opisa klijenta (8 poena) |
+| 7 (14.12.) | AI integracija: poziv LLM-a iz procesa, strukturiran izlaz, validacija, ljudski pregled i obrada neuspjeha. Primjer: DMN, pravila ili LLM. Primjer zadatka za KT4. | |
+| 8 (21.12.) | Cijeli čas kontrolna tačka | KT3: dovršavanje datog procesa u Camundi (14 poena) |
+| 9 (28.12.) | Cijeli čas kontrolna tačka | KT4: AI integracija (10 poena) |
 
 Materijali su na Canvas-u.
 
@@ -38,3 +37,21 @@ Materijali su na Canvas-u.
 - [Prezentacija (HTML)](vjezbe/class3/class3.html) · [PDF](vjezbe/class3/class3.pdf)
 - [BPMN dijagrami i modeli za uređivanje](vjezbe/class3/bpmn-class3/README.md)
 - [Napomene za nastavnika](vjezbe/class3/napomene-class3.md)
+
+## Peti čas: servisni zadaci, greške i rokovi
+
+- [Prezentacija (HTML)](vjezbe/class5/class5.html) · [PDF](vjezbe/class5/class5.pdf)
+- [Primjer za pokretanje](vjezbe/class5/primjer/README.md)
+- [Napomene za nastavnika](vjezbe/class5/napomene-class5.md)
+
+## Šesti čas: Call Activity i Multi-Instance
+
+- [Prezentacija (HTML)](vjezbe/class6/class6.html) · [PDF](vjezbe/class6/class6.pdf)
+- [Primjer za pokretanje](vjezbe/class6/primjer/README.md)
+- [Napomene za nastavnika](vjezbe/class6/napomene-class6.md)
+
+## Sedmi čas: Camunda + AI (LLM, validacija i DMN)
+
+- [Prezentacija (HTML)](vjezbe/class7/class7.html) · [PDF](vjezbe/class7/class7.pdf)
+- [Primjer za pokretanje](vjezbe/class7/primjer/README.md)
+- [Napomene za nastavnika](vjezbe/class7/napomene-class7.md)

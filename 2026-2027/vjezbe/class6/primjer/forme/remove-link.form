@@ -1,0 +1,48 @@
+{
+  "components": [
+    {
+      "type": "textfield",
+      "key": "firstName",
+      "label": "Име",
+      "readonly": true,
+      "id": "Field_remove_link_0",
+      "layout": {
+        "row": "Row_0",
+        "columns": 6
+      }
+    },
+    {
+      "type": "textfield",
+      "key": "lastName",
+      "label": "Презиме",
+      "readonly": true,
+      "id": "Field_remove_link_1",
+      "layout": {
+        "row": "Row_0",
+        "columns": 6
+      }
+    },
+    {
+      "type": "textarea",
+      "key": "comment",
+      "label": "Коментар без линка",
+      "validate": {
+        "required": true
+      },
+      "id": "Field_remove_link_2",
+      "layout": {
+        "row": "Row_1",
+        "columns": null
+      }
+    }
+  ],
+  "type": "default",
+  "id": "remove-link",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.10.0",
+  "exporter": {
+    "name": "Camunda Modeler",
+    "version": "5.40.0"
+  },
+  "schemaVersion": 18
+}
