@@ -182,12 +182,15 @@ class="slide level2">
 <li><p><strong>Излази (Outputs) филтрирају шта процес преузима од
 worker-а</strong>: worker враћа <code>found</code>, али пошто је нема у
 <em>Outputs</em>, процес је <strong>не чува</strong>.</p></li>
+<li><p><strong>Без <em>Outputs</em> процес чува све што worker
+врати.</strong> Мапирање <code>url</code> = <code>=url</code> на „Објава
+коментара” није обавезно; ту само јасно каже шта процес добија.</p></li>
 <li><p><strong>Улази (Inputs) не крију остале промјенљиве од
 worker-а</strong>: користимо их кад преименујемо промјенљиву
 (<code>comment</code> → <code>text</code>) или шаљемо константу.
 Промјенљиве са истим именом (<code>firstName</code>,
 <code>lastName</code>) worker чита директно преко
-<code>@Variable</code>.</p></li>
+<code>@Variable</code>, без мапирања.</p></li>
 </ul>
 </section>
 <section id="почетни-пројекат-worker-и-у-јави" class="slide level2">

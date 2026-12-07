@@ -52,7 +52,7 @@ Poslije časa student može da:
 ## Samoprovjera (odgovori)
 
 1. **XOR vs. BPMN greška:** „Provjera riječi” je zadatak provjere — `banned = true` je očekivan odgovor, pa ga vodi XOR. „Objava komentara” pokušava da izvrši akciju objave; link je poslovna prepreka koja prekida objavu i vodi na oporavak (uklanjanje linka).
-2. **Outputs:** U procesu ostaje samo ono jedno polje navedeno u *Outputs*; ostala polja se odbacuju (kao `found` u našem primjeru).
+2. **Outputs:** U procesu ostaje samo ono jedno polje navedeno u *Outputs*; ostala polja se odbacuju (kao `found` u našem primjeru). Bez *Outputs* bi sva tri polja ostala u procesu. Zato `url` = `=url` na „Objava komentara” nije obavezno (worker vraća samo `url`). Ostavljeno je da bude jasno šta proces dobija. Provjereno na 8.10.12.
 3. **Pad baze:** Ne. To je tehnički pad, ne poslovni tok — worker baca izuzetak, Camunda ponavlja pokušaje i pravi incident koji se rješava i ponavlja (*Retry*) u Operate-u.
 4. **Puna vs. isprekidana ivica:** Puna ivica prekida zadatak (korisnik ga više ne vidi, tok prelazi dalje); isprekidana ostavlja zadatak aktivnim i paralelno pokreće sporednu granu (podsjetnik).
 
