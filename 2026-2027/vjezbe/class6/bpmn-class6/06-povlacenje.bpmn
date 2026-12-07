@@ -1,11 +1,16 @@
 <?xml version='1.0' encoding='utf-8'?>
 <bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" xmlns:modeler="http://camunda.org/schema/modeler/1.0" xmlns:zeebe="http://camunda.org/schema/zeebe/1.0" id="Definitions" targetNamespace="https://upp.example/class5" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.10.0">
+  <bpmn:message id="Amended" name="comment-amended">
+    <bpmn:extensionElements>
+      <zeebe:subscription correlationKey="=commentId" />
+    </bpmn:extensionElements>
+  </bpmn:message>
   <bpmn:message id="Withdrawn" name="comment-withdrawn">
     <bpmn:extensionElements>
       <zeebe:subscription correlationKey="=commentId" />
     </bpmn:extensionElements>
   </bpmn:message>
-  <bpmn:process id="comment-withdrawal" name="Коментар са повлачењем" isExecutable="true">
+  <bpmn:process id="comment-withdrawal" name="Коментар са повлачењем и допуном" isExecutable="true">
     <bpmn:startEvent id="Start" name="">
       <bpmn:outgoing>Flow_1</bpmn:outgoing>
     </bpmn:startEvent>
@@ -33,64 +38,126 @@
     <bpmn:sequenceFlow id="Flow_1" sourceRef="Start" targetRef="Submit" name="" />
     <bpmn:sequenceFlow id="Flow_2" sourceRef="Submit" targetRef="Review" name="" />
     <bpmn:sequenceFlow id="Flow_3" sourceRef="Review" targetRef="End" name="" />
-    <bpmn:subProcess id="Withdrawal" name="Повлачење" triggeredByEvent="true">
+    <bpmn:subProcess id="Withdrawal" name="Повлачење (прекида процес)" triggeredByEvent="true">
       <bpmn:startEvent id="WithdrawStart" name="Аутор повукао коментар">
         <bpmn:outgoing>Flow_4</bpmn:outgoing>
         <bpmn:messageEventDefinition messageRef="Withdrawn" />
       </bpmn:startEvent>
-      <bpmn:endEvent id="WithdrawEnd" name="Повучен">
+      <bpmn:serviceTask id="NotifyWithdrawn" name="Обавјештење рецензенту">
+        <bpmn:extensionElements>
+          <zeebe:taskDefinition type="notify-withdrawal" retries="3" />
+          <zeebe:ioMapping>
+            <zeebe:input source="=commentId" target="commentId" />
+          </zeebe:ioMapping>
+        </bpmn:extensionElements>
         <bpmn:incoming>Flow_4</bpmn:incoming>
+        <bpmn:outgoing>Flow_5</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:endEvent id="WithdrawEnd" name="Повучен">
+        <bpmn:incoming>Flow_5</bpmn:incoming>
       </bpmn:endEvent>
-      <bpmn:sequenceFlow id="Flow_4" sourceRef="WithdrawStart" targetRef="WithdrawEnd" name="" />
+      <bpmn:sequenceFlow id="Flow_4" sourceRef="WithdrawStart" targetRef="NotifyWithdrawn" name="" />
+      <bpmn:sequenceFlow id="Flow_5" sourceRef="NotifyWithdrawn" targetRef="WithdrawEnd" name="" />
+    </bpmn:subProcess>
+    <bpmn:subProcess id="Amendment" name="Допуна (не прекида процес)" triggeredByEvent="true">
+      <bpmn:startEvent id="AmendStart" name="Аутор допунио коментар" isInterrupting="false">
+        <bpmn:outgoing>Flow_6</bpmn:outgoing>
+        <bpmn:messageEventDefinition messageRef="Amended" />
+      </bpmn:startEvent>
+      <bpmn:serviceTask id="AddAmendment" name="Додавање допуне">
+        <bpmn:extensionElements>
+          <zeebe:taskDefinition type="add-amendment" retries="3" />
+        </bpmn:extensionElements>
+        <bpmn:incoming>Flow_6</bpmn:incoming>
+        <bpmn:outgoing>Flow_7</bpmn:outgoing>
+      </bpmn:serviceTask>
+      <bpmn:endEvent id="AmendEnd" name="Допуњен">
+        <bpmn:incoming>Flow_7</bpmn:incoming>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="Flow_6" sourceRef="AmendStart" targetRef="AddAmendment" name="" />
+      <bpmn:sequenceFlow id="Flow_7" sourceRef="AddAmendment" targetRef="AmendEnd" name="" />
     </bpmn:subProcess>
   </bpmn:process>
   <bpmndi:BPMNDiagram id="Diagram">
     <bpmndi:BPMNPlane id="Plane" bpmnElement="comment-withdrawal">
       <bpmndi:BPMNShape id="Start_di" bpmnElement="Start">
-        <dc:Bounds x="42.0" y="102.0" width="36" height="36" />
+        <dc:Bounds x="142.0" y="82.0" width="36" height="36" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Submit_di" bpmnElement="Submit">
-        <dc:Bounds x="110.0" y="80.0" width="160" height="80" />
+        <dc:Bounds x="220.0" y="60.0" width="160" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="Review_di" bpmnElement="Review">
-        <dc:Bounds x="320.0" y="80.0" width="160" height="80" />
+        <dc:Bounds x="440.0" y="60.0" width="160" height="80" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="End_di" bpmnElement="End">
-        <dc:Bounds x="542.0" y="102.0" width="36" height="36" />
+        <dc:Bounds x="672.0" y="82.0" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="505" y="142" width="110" height="40" />
+          <dc:Bounds x="635" y="122" width="110" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_1_di" bpmnElement="Flow_1">
-        <di:waypoint x="78.0" y="120" />
-        <di:waypoint x="110.0" y="120" />
+        <di:waypoint x="178.0" y="100" />
+        <di:waypoint x="220.0" y="100" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_2_di" bpmnElement="Flow_2">
-        <di:waypoint x="270.0" y="120" />
-        <di:waypoint x="320.0" y="120" />
+        <di:waypoint x="380.0" y="100" />
+        <di:waypoint x="440.0" y="100" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNEdge id="Flow_3_di" bpmnElement="Flow_3">
-        <di:waypoint x="480.0" y="120" />
-        <di:waypoint x="542.0" y="120" />
+        <di:waypoint x="600.0" y="100" />
+        <di:waypoint x="672.0" y="100" />
       </bpmndi:BPMNEdge>
       <bpmndi:BPMNShape id="Withdrawal_di" bpmnElement="Withdrawal" isExpanded="true">
-        <dc:Bounds x="120" y="220" width="400" height="150" />
+        <dc:Bounds x="20" y="200" width="450" height="160" />
       </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="WithdrawStart_di" bpmnElement="WithdrawStart">
-        <dc:Bounds x="172.0" y="277.0" width="36" height="36" />
+        <dc:Bounds x="72.0" y="262.0" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="135" y="317" width="110" height="40" />
+          <dc:Bounds x="35" y="302" width="110" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="NotifyWithdrawn_di" bpmnElement="NotifyWithdrawn">
+        <dc:Bounds x="160.0" y="240.0" width="160" height="80" />
+      </bpmndi:BPMNShape>
       <bpmndi:BPMNShape id="WithdrawEnd_di" bpmnElement="WithdrawEnd">
-        <dc:Bounds x="422.0" y="277.0" width="36" height="36" />
+        <dc:Bounds x="392.0" y="262.0" width="36" height="36" />
         <bpmndi:BPMNLabel>
-          <dc:Bounds x="385" y="317" width="110" height="40" />
+          <dc:Bounds x="355" y="302" width="110" height="40" />
         </bpmndi:BPMNLabel>
       </bpmndi:BPMNShape>
       <bpmndi:BPMNEdge id="Flow_4_di" bpmnElement="Flow_4">
-        <di:waypoint x="208.0" y="295" />
-        <di:waypoint x="422.0" y="295" />
+        <di:waypoint x="108.0" y="280" />
+        <di:waypoint x="160.0" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_5_di" bpmnElement="Flow_5">
+        <di:waypoint x="320.0" y="280" />
+        <di:waypoint x="392.0" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="Amendment_di" bpmnElement="Amendment" isExpanded="true">
+        <dc:Bounds x="510" y="200" width="450" height="160" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AmendStart_di" bpmnElement="AmendStart">
+        <dc:Bounds x="562.0" y="262.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="525" y="302" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AddAmendment_di" bpmnElement="AddAmendment">
+        <dc:Bounds x="650.0" y="240.0" width="160" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="AmendEnd_di" bpmnElement="AmendEnd">
+        <dc:Bounds x="882.0" y="262.0" width="36" height="36" />
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="845" y="302" width="110" height="40" />
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Flow_6_di" bpmnElement="Flow_6">
+        <di:waypoint x="598.0" y="280" />
+        <di:waypoint x="650.0" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Flow_7_di" bpmnElement="Flow_7">
+        <di:waypoint x="810.0" y="280" />
+        <di:waypoint x="882.0" y="280" />
       </bpmndi:BPMNEdge>
     </bpmndi:BPMNPlane>
   </bpmndi:BPMNDiagram>

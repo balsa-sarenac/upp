@@ -144,30 +144,63 @@ public void notifyFollower(@Variable String follower, @Variable String url) {
 - Измијените `publish-comment` и поново га deploy-ујете. Коју верзију добијају нове, а коју већ покренуте инстанце?
 - Ставите **Sequential (≡)** умјесто **Parallel (|||)** и Марко падне — шта се дешава са Јованом?
 
-## 5. Само примјер: поруке и Event Subprocess
+## 5. Примјер: поруке и Event Subprocess
 
-Аутор може повући коментар док чека преглед. Процес се тада прекида, гдје год да је. *(Није дио контролне тачке.)*
+Док коментар чека, аутор може:
+
+- **повући** коментар — процес се прекида, гдје год да је;
+- **допунити** коментар — преглед иде даље, али са новим текстом.
+
+Пандан у коду: провјера прије сваког корака, а отказивање пишете сами.
+
+```java
+if (repo.isWithdrawn(commentId)) {
+  reviewQueue.remove(commentId);
+  scheduler.cancel(commentId);
+  return;
+}
+```
+
+- Заборавите провјеру у једном кораку → повучени коментар ипак буде објављен.
+- У BPMN-у је то један event subprocess. Camunda сама отказује све што у инстанци чека: задатке, тајмере и позване процесе.
+
+## Повлачење и допуна у моделу
 
 ```{=latex}
 {\centering
 ```
 
-![](bpmn-class6/06-povlacenje.svg){height=42% aria-label="Event subprocess са поруком"}
+![](bpmn-class6/06-povlacenje.svg){height=50% aria-label="Два event subprocess-а: повлачење и допуна"}
 
 ```{=latex}
 \par}
 ```
 
-- **Event subprocess** (тачкаста ивица) нема улазну стрелицу — покреће га догађај у било ком тренутку.
-- Порука `comment-withdrawn` налази тачну инстанцу преко *correlation key* `=commentId`.
+- **Event subprocess** (тачкаста ивица) нема улазну стрелицу. Покреће га порука док је инстанца активна.
+- **Пуна** ивица старта прекида процес (Повлачење). **Испрекидана** не прекида (Допуна) и може се десити више пута.
+- Порука налази инстанцу по имену и *correlation key*-у `=commentId`.
 
-## Слање поруке споља (REST у Camundi 8.10)
+## Примјер
+
+1. Deploy-ујте `06-povlacenje.bpmn`, покрените га са `{"commentId": "c-42"}` и унесите коментар.
+2. Пошаљите допуну. **Размислите:** шта је са прегледом у Tasklist-у?
+
+```text
+curl -u demo:demo -X POST http://localhost:8080/v2/messages/publication \
+  -H "Content-Type: application/json" \
+  -d '{"name": "comment-amended", "correlationKey": "c-42",
+       "variables": {"amendment": "Испорука је касно стигла"}}'
+```
+
+3. Пошаљите повлачење. **Размислите:** шта је са прегледом, а шта у Operate-у?
 
 ```text
 curl -u demo:demo -X POST http://localhost:8080/v2/messages/publication \
   -H "Content-Type: application/json" \
   -d '{"name": "comment-withdrawn", "correlationKey": "c-42"}'
 ```
+
+## Слање поруке из Јаве
 
 ```java
 client.newPublishMessageCommand()
@@ -176,7 +209,14 @@ client.newPublishMessageCommand()
     .send().join();
 ```
 
-## Самопровјера (без гледања слајдова)
+Шта ако...?
+
+- Пошаљете повлачење са кључем `c-43`, а такве инстанце нема.
+- Пошаљете повлачење **прије** него што инстанца `c-42` крене: једном преко `curl`, а једном из Јаве.
+- Пошаљете допуну два пута. А повлачење два пута?
+- Повлачење стигне кад је преглед већ завршен.
+
+## Самопровјера
 
 1. Зашто на Call Activity искључујемо *Propagate all child variables*?
 2. Како главни процес зна да позвани процес `publish-comment` није објавио коментар?

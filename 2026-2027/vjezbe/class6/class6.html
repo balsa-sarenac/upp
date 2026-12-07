@@ -112,14 +112,13 @@
   <p class="subtitle">Управљање пословним процесима</p>
 </section>
 
-<section id="прошли-час-и-зашто-раздвајамо-процес" class="slide level2">
-<h2>1. Прошли час и зашто раздвајамо процес</h2>
-<p>На 5. часу модел коментара је порастао: објава, уклањање линка,
-подсјетник и рок чине цијелу цјелину за себе.</p>
+<section id="зашто-раздвајамо-процес" class="slide level2">
+<h2>1. Зашто раздвајамо процес</h2>
+<p>Наставак од претходног часа:</p>
 <p><img data-src="../class5/bpmn-class5/04-komentari-link.svg"
 style="height:54.0%" aria-label="Потпун модел са 5. часа" /></p>
-<p>Два проблема: главни дијаграм је преширок, а логику објаве не може да
-поново користи други процес (нпр. рецензије или форум).</p>
+<p>Два проблема: (1) главни дијаграм је преширок, и (2) логику објаве не
+може да поново користи други процес (нпр. рецензије или форум).</p>
 </section>
 <section id="call-activity-издвајање-објаве" class="slide level2">
 <h2>2. Call Activity: издвајање објаве</h2>
@@ -129,7 +128,7 @@ style="height:54.0%" aria-label="Потпун модел са 5. часа" /></p
 style="height:58.0%"
 aria-label="Позвани процес: објава коментара" /></p>
 <ul>
-<li>ID процеса: <code>publish-comment</code>. Deploy-ује се
+<li>Други ИД процеса: <code>publish-comment</code>. Deploy-ује се
 <strong>засебно</strong>, прије главног процеса.</li>
 </ul>
 </section>
@@ -157,15 +156,18 @@ Activity</em>):</p>
 = <code>=lastName</code></p></li>
 <li><p><em>Outputs</em>: <code>url</code> = <code>=url</code>,
 <code>followers</code> = <code>=followers</code></p></li>
-<li><p>Позвани процес види само своје улазе; главни добија само
+<li><p>Позвани процес види само своје улазе, а главни добија само
 излазе.</p></li>
 <li><p>Ако објава заврши без адресе (блокиран аутор или истекао рок),
 <code>url</code> је <code>null</code> → XOR „Објављен?”
 (<code>=url != null</code> / <em>Default flow</em>).</p></li>
-<li><p><strong>Embedded subprocess vs. Call Activity:</strong> уграђени
-потпроцес кад само групишете кораке под заједнички рок/грешку у истом
-фајлу; <strong>Call Activity</strong> кад издвајате засебан, поново
-употребљив процес са уговором.</p></li>
+<li><p><strong>Embedded subprocess vs. Call Activity:</strong></p>
+<ul>
+<li>уграђени потпроцес кад само групишете кораке под заједнички
+рок/грешку у истом фајлу.</li>
+<li><strong>Call Activity</strong> кад издвајате засебан, поново
+употребљив процес са уговором.</li>
+</ul></li>
 </ul>
 </section>
 <section id="провјера-на-рачунару-call-activity" class="slide level2">
@@ -276,34 +278,84 @@ class="sourceCode java"><code class="sourceCode java"><span id="cb2-1"><a href="
 (|||)</strong> и Марко падне — шта се дешава са Јованом?</li>
 </ul>
 </section>
-<section id="само-примјер-поруке-и-event-subprocess"
-class="slide level2">
-<h2>5. Само примјер: поруке и Event Subprocess</h2>
-<p>Аутор може повући коментар док чека преглед. Процес се тада прекида,
-гдје год да је. <em>(Није дио контролне тачке.)</em></p>
-<p><img data-src="bpmn-class6/06-povlacenje.svg" style="height:42.0%"
-aria-label="Event subprocess са поруком" /></p>
+<section id="примјер-поруке-и-event-subprocess" class="slide level2">
+<h2>5. Примјер: поруке и Event Subprocess</h2>
+<p>Док коментар чека, аутор може:</p>
 <ul>
-<li><strong>Event subprocess</strong> (тачкаста ивица) нема улазну
-стрелицу — покреће га догађај у било ком тренутку.</li>
-<li>Порука <code>comment-withdrawn</code> налази тачну инстанцу преко
-<em>correlation key</em> <code>=commentId</code>.</li>
+<li><strong>повући</strong> коментар — процес се прекида, гдје год да
+је;</li>
+<li><strong>допунити</strong> коментар — преглед иде даље, али са новим
+текстом.</li>
+</ul>
+<p>Пандан у коду: провјера прије сваког корака, а отказивање пишете
+сами.</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode java"><code class="sourceCode java"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>repo<span class="op">.</span><span class="fu">isWithdrawn</span><span class="op">(</span>commentId<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  reviewQueue<span class="op">.</span><span class="fu">remove</span><span class="op">(</span>commentId<span class="op">);</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  scheduler<span class="op">.</span><span class="fu">cancel</span><span class="op">(</span>commentId<span class="op">);</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<ul>
+<li>Заборавите провјеру у једном кораку → повучени коментар ипак буде
+објављен.</li>
+<li>У BPMN-у је то један event subprocess. Camunda сама отказује све што
+у инстанци чека: задатке, тајмере и позване процесе.</li>
 </ul>
 </section>
-<section id="слање-поруке-споља-rest-у-camundi-8.10"
-class="slide level2">
-<h2>Слање поруке споља (REST у Camundi 8.10)</h2>
+<section id="повлачење-и-допуна-у-моделу" class="slide level2">
+<h2>Повлачење и допуна у моделу</h2>
+<p><img data-src="bpmn-class6/06-povlacenje.svg" style="height:50.0%"
+aria-label="Два event subprocess-а: повлачење и допуна" /></p>
+<ul>
+<li><strong>Event subprocess</strong> (тачкаста ивица) нема улазну
+стрелицу. Покреће га порука док је инстанца активна.</li>
+<li><strong>Пуна</strong> ивица старта прекида процес (Повлачење).
+<strong>Испрекидана</strong> не прекида (Допуна) и може се десити више
+пута.</li>
+<li>Порука налази инстанцу по имену и <em>correlation key</em>-у
+<code>=commentId</code>.</li>
+</ul>
+</section>
+<section id="примјер" class="slide level2">
+<h2>Примјер</h2>
+<ol type="1">
+<li>Deploy-ујте <code>06-povlacenje.bpmn</code>, покрените га са
+<code>{"commentId": "c-42"}</code> и унесите коментар.</li>
+<li>Пошаљите допуну. <strong>Размислите:</strong> шта је са прегледом у
+Tasklist-у?</li>
+</ol>
+<pre class="text"><code>curl -u demo:demo -X POST http://localhost:8080/v2/messages/publication \
+  -H &quot;Content-Type: application/json&quot; \
+  -d &#39;{&quot;name&quot;: &quot;comment-amended&quot;, &quot;correlationKey&quot;: &quot;c-42&quot;,
+       &quot;variables&quot;: {&quot;amendment&quot;: &quot;Испорука је касно стигла&quot;}}&#39;</code></pre>
+<ol start="3" type="1">
+<li>Пошаљите повлачење. <strong>Размислите:</strong> шта је са
+прегледом, а шта у Operate-у?</li>
+</ol>
 <pre class="text"><code>curl -u demo:demo -X POST http://localhost:8080/v2/messages/publication \
   -H &quot;Content-Type: application/json&quot; \
   -d &#39;{&quot;name&quot;: &quot;comment-withdrawn&quot;, &quot;correlationKey&quot;: &quot;c-42&quot;}&#39;</code></pre>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode java"><code class="sourceCode java"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>client<span class="op">.</span><span class="fu">newPublishMessageCommand</span><span class="op">()</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">messageName</span><span class="op">(</span><span class="st">&quot;comment-withdrawn&quot;</span><span class="op">)</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">correlationKey</span><span class="op">(</span><span class="st">&quot;c-42&quot;</span><span class="op">)</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">send</span><span class="op">().</span><span class="fu">join</span><span class="op">();</span></span></code></pre></div>
 </section>
-<section id="самопровјера-без-гледања-слајдова" class="slide level2">
-<h2>Самопровјера (без гледања слајдова)</h2>
+<section id="слање-поруке-из-јаве" class="slide level2">
+<h2>Слање поруке из Јаве</h2>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode java"><code class="sourceCode java"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>client<span class="op">.</span><span class="fu">newPublishMessageCommand</span><span class="op">()</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">messageName</span><span class="op">(</span><span class="st">&quot;comment-withdrawn&quot;</span><span class="op">)</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">correlationKey</span><span class="op">(</span><span class="st">&quot;c-42&quot;</span><span class="op">)</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">.</span><span class="fu">send</span><span class="op">().</span><span class="fu">join</span><span class="op">();</span></span></code></pre></div>
+<p>Шта ако…?</p>
+<ul>
+<li>Пошаљете повлачење са кључем <code>c-43</code>, а такве инстанце
+нема.</li>
+<li>Пошаљете повлачење <strong>прије</strong> него што инстанца
+<code>c-42</code> крене: једном преко <code>curl</code>, а једном из
+Јаве.</li>
+<li>Пошаљете допуну два пута. А повлачење два пута?</li>
+<li>Повлачење стигне кад је преглед већ завршен.</li>
+</ul>
+</section>
+<section id="самопровјера" class="slide level2">
+<h2>Самопровјера</h2>
 <ol type="1">
 <li>Зашто на Call Activity искључујемо <em>Propagate all child
 variables</em>?</li>

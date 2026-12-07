@@ -6,8 +6,9 @@ Početni projekat za šesti čas:
   (`publish-comment`, sa uklanjanjem linka, podsjetnikom i rokom).
 - `bpmn-class6/04-komentari-poziv.bpmn` — glavni proces (`comment-review`)
   koji poziva `publish-comment` preko Call Activity-ja.
-- `bpmn-class6/06-povlacenje.bpmn` — samo primjer: poruka (`comment-withdrawn`)
-  i event subprocess.
+- `bpmn-class6/06-povlacenje.bpmn` — samo primjer: poruke `comment-withdrawn`
+  (prekida proces) i `comment-amended` (ne prekida proces) u dva event
+  subprocess-a. Worker: `WithdrawalWorker.java`.
 - `primjer/worker/` — Spring Boot 4.1.3 + `camunda-spring-boot-starter`
   `8.10.12` (REST na `http://localhost:8080`).
 

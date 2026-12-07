@@ -25,3 +25,5 @@ tools/bpmn/node_modules/
 
 # Local teacher notes, kept out of git
 2026-2027/vjezbe/class2/archive/napomene-class2.md
+
+__pycache__/

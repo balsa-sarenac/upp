@@ -1,4 +1,5 @@
 """Generate the executable class 6 models (Call Activity, Multi-Instance, Event Subprocess)."""
+from contextlib import contextmanager
 from pathlib import Path
 import json
 import class5
@@ -8,23 +9,36 @@ OUT = Path(__file__).resolve().parents[2] / '2026-2027/vjezbe/class6/bpmn-class6
 
 
 class Model6(Model):
-    def node(self, id, kind, name, cx, cy, parent=None, **attrs):
-        if parent is None:
-            return super().node(id, kind, name, cx, cy, **attrs)
-        process, self.process = self.process, parent
+    @contextmanager
+    def inside(self, parent):
+        process, self.process = self.process, parent if parent is not None else self.process
         try:
-            return super().node(id, kind, name, cx, cy, **attrs)
+            yield
         finally:
             self.process = process
 
+    def node(self, id, kind, name, cx, cy, parent=None, **attrs):
+        with self.inside(parent):
+            return super().node(id, kind, name, cx, cy, **attrs)
+
     def flow(self, a, b, name='', points=None, condition=None, label_at=None, parent=None):
-        if parent is None:
+        with self.inside(parent):
             return super().flow(a, b, name, points, condition, label_at)
-        process, self.process = self.process, parent
-        try:
-            return super().flow(a, b, name, points, condition, label_at)
-        finally:
-            self.process = process
+
+    def event_subprocess(self, id, name, x, y, w, h):
+        sub = self.node(id, 'subProcess', name, 0, 0, triggeredByEvent='true')
+        shape = self.plane.find(f"*[@bpmnElement='{id}']")
+        shape.set('isExpanded', 'true')
+        bounds = shape.find(q('dc:Bounds'))
+        for k, v in (('x', x), ('y', y), ('width', w), ('height', h)):
+            bounds.set(k, str(v))
+        return sub
+
+    def message_start(self, id, name, cx, cy, message, parent, interrupting=True):
+        attrs = {} if interrupting else {'isInterrupting': 'false'}
+        start = self.node(id, 'startEvent', name, cx, cy, parent=parent, **attrs)
+        el(start, 'bpmn:messageEventDefinition', messageRef=message)
+        return start
 
     def message(self, id, name, key):
         msg = el(self.root, 'bpmn:message', id=id, name=name)
@@ -198,26 +212,35 @@ def mi_excerpt():
 
 
 def withdraw_example():
-    m = Model6('06-povlacenje', 'Само примјер: аутор повлачи коментар', 'comment-withdrawal',
-               'Коментар са повлачењем')
+    m = Model6('06-povlacenje', 'Само примјер: повлачење и допуна коментара', 'comment-withdrawal',
+               'Коментар са повлачењем и допуном')
     m.message('Withdrawn', 'comment-withdrawn', '=commentId')
-    m.node('Start', 'startEvent', '', 60, 120)
-    m.user_task('Submit', 'Унос коментара', 190, 120, 'submit-comment', 'kupci')
-    m.user_task('Review', 'Преглед коментара', 400, 120, 'review-comment', 'zaposleni')
-    m.node('End', 'endEvent', 'Прегледан', 560, 120)
+    m.message('Amended', 'comment-amended', '=commentId')
+    m.node('Start', 'startEvent', '', 160, 100)
+    m.user_task('Submit', 'Унос коментара', 300, 100, 'submit-comment', 'kupci')
+    m.user_task('Review', 'Преглед коментара', 520, 100, 'review-comment', 'zaposleni')
+    m.node('End', 'endEvent', 'Прегледан', 690, 100)
     m.flow('Start', 'Submit')
     m.flow('Submit', 'Review')
     m.flow('Review', 'End')
-    sub = m.node('Withdrawal', 'subProcess', 'Повлачење', 0, 0, triggeredByEvent='true')
-    shape = m.plane.find("*[@bpmnElement='Withdrawal']")
-    shape.set('isExpanded', 'true')
-    bounds = shape.find(q('dc:Bounds'))
-    for k, v in (('x', 120), ('y', 220), ('width', 400), ('height', 150)):
-        bounds.set(k, str(v))
-    start = m.node('WithdrawStart', 'startEvent', 'Аутор повукао коментар', 190, 295, parent=sub)
-    el(start, 'bpmn:messageEventDefinition', messageRef='Withdrawn')
-    m.node('WithdrawEnd', 'endEvent', 'Повучен', 440, 295, parent=sub)
-    m.flow('WithdrawStart', 'WithdrawEnd', parent=sub)
+
+    withdraw = m.event_subprocess('Withdrawal', 'Повлачење (прекида процес)', 20, 200, 450, 160)
+    m.message_start('WithdrawStart', 'Аутор повукао коментар', 90, 280, 'Withdrawn', withdraw)
+    with m.inside(withdraw):
+        m.service_task('NotifyWithdrawn', 'Обавјештење рецензенту', 240, 280, 'notify-withdrawal',
+                       inputs=[('=commentId', 'commentId')])
+    m.node('WithdrawEnd', 'endEvent', 'Повучен', 410, 280, parent=withdraw)
+    m.flow('WithdrawStart', 'NotifyWithdrawn', parent=withdraw)
+    m.flow('NotifyWithdrawn', 'WithdrawEnd', parent=withdraw)
+
+    amend = m.event_subprocess('Amendment', 'Допуна (не прекида процес)', 510, 200, 450, 160)
+    m.message_start('AmendStart', 'Аутор допунио коментар', 580, 280, 'Amended', amend,
+                    interrupting=False)
+    with m.inside(amend):
+        m.service_task('AddAmendment', 'Додавање допуне', 730, 280, 'add-amendment')
+    m.node('AmendEnd', 'endEvent', 'Допуњен', 900, 280, parent=amend)
+    m.flow('AmendStart', 'AddAmendment', parent=amend)
+    m.flow('AddAmendment', 'AmendEnd', parent=amend)
     m.save()
 
 
